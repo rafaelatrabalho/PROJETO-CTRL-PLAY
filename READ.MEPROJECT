@@ -1,0 +1,45 @@
+# 🖥️ PC VISION
+
+Projeto desenvolvido em Python para apresentação na **Ctrl+Play**, focado no monitoramento de hardware do computador em tempo real, visualização de gráficos e gerenciamento de processos.
+
+## 🎯 Objetivo da Apresentação
+Demonstrar na prática como coletar dados reais do sistema operacional e exibi-los em uma interface gráfica moderna e interativa.
+
+## ✨ O que o programa faz
+
+* **Dashboard Principal:** Mostra um resumo do computador com gráficos em tempo real (CPU, RAM, GPU, Download e Upload).
+* **Abas de Monitoramento:**
+  * **Processador (CPU):** Uso em %, núcleos/threads, frequência e temperatura.
+  * **Memória RAM:** Memória total, usada, disponível e porcentagem de uso.
+  * **Armazenamento:** Espaço livre, utilizado e total das unidades de disco.
+  * **Placa de Vídeo (GPU):** Nome da placa, uso, temperatura e memória de vídeo.
+  * **Rede:** Velocidade de download/upload e total de dados enviados/recebidos.
+  * **Sistema:** Tempo em que o PC está ligado, quantidade de processos e bateria.
+* **Gerenciador de Processos:** Lista os programas abertos com PID, consumo de CPU/RAM, barra de pesquisa e opção para encerrar processos (com trava de segurança para processos do sistema).
+* **Histórico:** Salva automaticamente os dados em arquivo `JSON`, exibe gráficos históricos e permite exportar para `CSV`.
+* **Configurações:** Permite trocar entre tema escuro e claro e ajustar o tempo de atualização da tela.
+
+## 🛠️ Tecnologias e Bibliotecas
+
+* **Python**
+* **CustomTkinter** — Interface gráfica
+* **Psutil** — Leitura dos dados de hardware e processos
+* **Matplotlib** — Criação dos gráficos
+* **JSON e CSV** — Salvamento e exportação do histórico
+
+## 🚀 Como rodar o projeto
+
+1. **Instale as bibliotecas necessárias:**
+   ```bash
+   pip install customtkinter psutil matplotlib
+   ```
+
+2. **Execute o arquivo principal:**
+   ```bash
+   python PROJETORAFAELAULA17.PY
+   ```
+   *(Obs.: Se você dividir o projeto em pastas depois, execute o `main.py`.)*
+
+## 👨‍💻 Autor
+
+* **Rafael** — [@rafaelatrabalho](https://github.com)
