@@ -10,8 +10,8 @@ ctk.set_default_color_theme("blue")
 
 # Classe principal dos indicadores
 class MetricCard(ctk.CTkFrame):
-    def _init_(self, master, name, color):
-        super()._init_(master, fg_color="#18243a",
+    def __init__(self, master, name, color):
+        super().__init__(master, fg_color="#18243a",
                          corner_radius=15)
 
         self.color = color
@@ -92,15 +92,15 @@ class DiskCard(MetricCard):
 
 # Aplicativo principal
 class PCVision(ctk.CTk):
-    def _init_(self):
-        super()._init_()
+    def __init__(self):
+        super().__init__()
 
         self.title("PC VISION - System Monitor")
         self.geometry("850x650")
         self.configure(fg_color="#0b1220")
 
         self.history_file = os.path.join(
-            os.path.dirname(os.path.abspath(_file_)),
+            os.path.dirname(os.path.abspath(__file__)),
             "historico_pc.json"
         )
 
@@ -238,6 +238,7 @@ class PCVision(ctk.CTk):
         textbox.configure(state="disabled")
 
 
-if _name_ == "_main_":
+if __name__ == "__main__":
+
     app = PCVision()
     app.mainloop()
