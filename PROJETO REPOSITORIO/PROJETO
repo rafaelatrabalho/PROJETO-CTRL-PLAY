@@ -1,0 +1,243 @@
+import customtkinter as ctk
+import psutil
+import json
+import os
+from datetime import datetime
+
+ctk.set_appearance_mode("dark")
+ctk.set_default_color_theme("blue")
+
+
+# Classe principal dos indicadores
+class MetricCard(ctk.CTkFrame):
+    def _init_(self, master, name, color):
+        super()._init_(master, fg_color="#18243a",
+                         corner_radius=15)
+
+        self.color = color
+
+        self.title = ctk.CTkLabel(
+            self, text=name, font=("Arial", 15, "bold"),
+            text_color=color
+        )
+        self.title.pack(anchor="w", padx=20, pady=(15, 5))
+
+        self.value = ctk.CTkLabel(
+            self, text="0%", font=("Arial", 28, "bold")
+        )
+        self.value.pack(anchor="w", padx=20)
+
+        self.bar = ctk.CTkProgressBar(
+            self, progress_color=color,
+            fg_color="#293750", height=12
+        )
+        self.bar.pack(fill="x", padx=20, pady=10)
+        self.bar.set(0)
+
+        self.detail = ctk.CTkLabel(
+            self, text="Aguardando dados...",
+            text_color="#9baac2"
+        )
+        self.detail.pack(anchor="w", padx=20, pady=(0, 15))
+
+    def collect(self):
+        return 0, "Sem informações"
+
+    def update_card(self):
+        percentage, detail = self.collect()
+
+        self.value.configure(text=f"{percentage:.1f}%")
+        self.bar.set(percentage / 100)
+        self.detail.configure(text=detail)
+
+        return percentage
+
+
+# Herança: cada indicador possui sua própria coleta
+
+
+class CPUCard(MetricCard):
+    def collect(self):
+        usage = psutil.cpu_percent(interval=None)
+
+        if usage >= 80:
+            status = "Uso elevado"
+        elif usage >= 50:
+            status = "Uso moderado"
+        else:
+            status = "Uso normal"
+
+        return usage, status
+
+
+class RAMCard(MetricCard):
+    def collect(self):
+        memory = psutil.virtual_memory()
+
+        used = memory.used / (1024 ** 3)
+        total = memory.total / (1024 ** 3)
+
+        return memory.percent, f"{used:.1f} GB usados de {total:.1f} GB"
+
+
+class DiskCard(MetricCard):
+    def collect(self):
+        disk = psutil.disk_usage(os.path.abspath(os.sep))
+
+        used = disk.used / (1024 ** 3)
+        total = disk.total / (1024 ** 3)
+
+        return disk.percent, f"{used:.1f} GB usados de {total:.1f} GB"
+
+
+# Aplicativo principal
+class PCVision(ctk.CTk):
+    def _init_(self):
+        super()._init_()
+
+        self.title("PC VISION - System Monitor")
+        self.geometry("850x650")
+        self.configure(fg_color="#0b1220")
+
+        self.history_file = os.path.join(
+            os.path.dirname(os.path.abspath(_file_)),
+            "historico_pc.json"
+        )
+
+        self.history = self.load_history()
+
+        self.create_interface()
+        self.update_data()
+
+    def create_interface(self):
+        ctk.CTkLabel(
+            self, text="PC VISION",
+            font=("Arial", 34, "bold"),
+            text_color="#42a5ff"
+        ).pack(pady=(25, 5))
+
+        ctk.CTkLabel(
+            self, text="REAL-TIME SYSTEM MONITOR",
+            text_color="#8998b3"
+        ).pack(pady=(0, 20))
+
+        # Dicionário de indicadores
+        self.cards = {
+            "CPU": CPUCard(self, "PROCESSADOR", "#42a5ff"),
+            "RAM": RAMCard(self, "MEMÓRIA RAM", "#a56bff"),
+            "DISK": DiskCard(self, "ARMAZENAMENTO", "#22d3a6")
+        }
+
+        for card in self.cards.values():
+            card.pack(fill="x", padx=55, pady=8)
+
+        self.status = ctk.CTkLabel(
+            self, text="Inicializando...",
+            text_color="#8998b3"
+        )
+        self.status.pack(pady=15)
+
+        buttons = ctk.CTkFrame(self, fg_color="transparent")
+        buttons.pack(pady=10)
+
+        ctk.CTkButton(
+            buttons, text="REGISTRAR LEITURA",
+            command=self.save_reading,
+            fg_color="#1769aa"
+        ).pack(side="left", padx=8)
+
+        ctk.CTkButton(
+            buttons, text="VER HISTÓRICO",
+            command=self.show_history,
+            fg_color="#553b91"
+        ).pack(side="left", padx=8)
+
+    # Atualiza todos os indicadores
+    def update_data(self):
+        try:
+            for card in self.cards.values():
+                card.update_card()
+
+            self.status.configure(
+                text="MONITORAMENTO ATIVO | "
+                + datetime.now().strftime("%H:%M:%S")
+            )
+
+        except Exception as error:
+            self.status.configure(text=f"Erro: {error}")
+
+        self.after(2000, self.update_data)
+
+    # Carrega o arquivo JSON
+    def load_history(self):
+        if os.path.exists(self.history_file):
+            try:
+                with open(self.history_file, "r", encoding="utf-8") as file:
+                    return json.load(file)
+            except (json.JSONDecodeError, OSError):
+                return []
+
+        return []
+
+    # Salva uma leitura no histórico
+    def save_reading(self):
+        reading = {
+            "data": datetime.now().strftime("%d/%m/%Y %H:%M:%S"),
+            "cpu": psutil.cpu_percent(interval=None),
+            "ram": psutil.virtual_memory().percent,
+            "disco": psutil.disk_usage(
+                os.path.abspath(os.sep)
+            ).percent
+        }
+
+        self.history.append(reading)
+
+        try:
+            with open(self.history_file, "w", encoding="utf-8") as file:
+                json.dump(
+                    self.history, file,
+                    indent=4, ensure_ascii=False
+                )
+
+            self.status.configure(
+                text="Leitura salva com sucesso!"
+            )
+
+        except OSError as error:
+            self.status.configure(text=f"Erro ao salvar: {error}")
+
+    # Mostra as últimas leituras
+    def show_history(self):
+        window = ctk.CTkToplevel(self)
+        window.title("Histórico - PC Vision")
+        window.geometry("550x450")
+
+        ctk.CTkLabel(
+            window, text="HISTÓRICO DE DESEMPENHO",
+            font=("Arial", 20, "bold")
+        ).pack(pady=15)
+
+        textbox = ctk.CTkTextbox(
+            window, width=490, height=330
+        )
+        textbox.pack(padx=20, pady=10)
+
+        if not self.history:
+            textbox.insert("end", "Nenhuma leitura registrada.")
+        else:
+            for item in reversed(self.history[-20:]):
+                text = (
+                    f"Data: {item['data']}\n"
+                    f"CPU: {item['cpu']}%\n"
+                    f"RAM: {item['ram']}%\n"
+                    f"Disco: {item['disco']}%\n"
+                    "--------------------------\n"
+                )
+                textbox.insert("end", text)
+
+        textbox.configure(state="disabled")
+
+
+if _name_ == "_main_":
+    app = PCVision()
+    app.mainloop()
